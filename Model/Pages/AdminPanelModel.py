@@ -1,16 +1,16 @@
-from pyodbc import IntegrityError
+from pyodbc import Error
 
 from Model.Connection import Connection
 
 
-class CustomerPageModel:
+class AdminPanelModel:
     def __init__(self):
         self.conn = Connection.connect()
 
     def fetch_all_data(self):
         cursor = self.conn.cursor()
         cursor.execute("""
-        SELECT Name,Username,Tel,gmail,
+        SELECT Name,Username,Tel,gmail
         FROM tbl_User
         ORDER BY Name
         """)
@@ -35,8 +35,8 @@ class CustomerPageModel:
     def search(self,user_name):
         cursor = self.conn.cursor()
         cursor.execute("""
-        SELECT Name,Tel,City,Address,Comment
-        FROM tbl_Customer
+        SELECT Name,Username,Tel,gmail
+        FROM tbl_User
         WHERE Name=?
         """,(user_name,))
         result = cursor.fetchall()
@@ -48,54 +48,63 @@ class CustomerPageModel:
         cursor = self.conn.cursor()
 
         try:
-            cursor.execute("""
-            INSERT INTO tbl_User
-            (Name,Username,Tel,gmail,)
-            VALUES (?,?,?,?,?)
-            """,(user_name, user_username, user_tel, user_gmail))
+            if self.validate_password(user_password):
+                cursor.execute("""
+                INSERT INTO tbl_User
+                (Name,Username,Tel,gmail)
+                VALUES (?,?,?,?);
+                """,(user_name, user_username, user_tel, user_gmail))
 
-            self.conn.commit()
-            return "Insert successful",1
+                cursor.execute(f"""CREATE LOGIN {user_username} WITH PASSWORD = '{user_password}', CHECK_POLICY = OFF""")
+                cursor.execute(f"""CREATE USER {user_username} FOR LOGIN {user_username}""")
+                cursor.execute(f"""ALTER ROLE app_user_role ADD MEMBER {user_username} """)
 
-        except IntegrityError:
+                self.conn.commit()
+                return "Insert successful",1
+            else:
+                return "Password must include at least 3 of: uppercase, lowercase, digit, symbol",0
+
+        except Error:
             self.conn.rollback()
-            return "Customer exists",0
+            return "Error",0
 
         finally:
             cursor.close()
 
-    def remove(self,customer_name,customer_tel,customer_city,customer_address):
+    def remove(self, user_name, user_username, user_tel):
         cursor = self.conn.cursor()
         try:
             cursor.execute("""
-            DELETE FROM tbl_Customer
+            DELETE FROM tbl_User
             WHERE Name=?
-            AND Tel=?
-            AND City=?
-            AND Address=?
-            """,( customer_name,customer_tel,customer_city,customer_address))
+            AND Username=?
+            AND Tel=?;
+            """,(user_name, user_username, user_tel))
 
             if cursor.rowcount == 0:
-                return "No customer found",0
+                return "No User found",0
 
+            cursor.execute(f"""ALTER ROLE app_user_role DROP MEMBER {user_username}""")
+            cursor.execute(f"""DROP USER {user_username}""")
+            cursor.execute(f"""DROP LOGIN {user_username}""")
             self.conn.commit()
             return "Remove successful",1
 
-        except IntegrityError:
+        except Error:
             self.conn.rollback()
-            return "a reference exists in Order table", 0
+            return "Error", 0
 
         finally:
             cursor.close()
 
-    def adv_search(self,customer_name, customer_tel, customer_city):
+    def adv_search(self,user_name,user_username, user_tel, user_gmail):
         cursor = self.conn.cursor()
 
-        command_list = [["Name=?", customer_name],["Tel=?", customer_tel],["City=?", customer_city]]
+        command_list = [["Name=?", user_name],["Username=?", user_username],["Tel=?", user_tel],["City=?", user_gmail]]
         value_list = []
         conditions_string = """
-        SELECT Name,Tel,City,Address,Comment
-        FROM tbl_Customer
+        SELECT Name,Username,Tel,gmail
+        FROM tbl_User
         WHERE 1=1
         """
         for condition, value in command_list:
@@ -109,15 +118,15 @@ class CustomerPageModel:
         cursor.close()
         return result
 
-    def fetch_comboboxes_items(self,customer_name):
+    def fetch_comboboxes_items(self,user_name):
         cursor = self.conn.cursor()
 
         cursor.execute("""
         SELECT DISTINCT
-        Tel,City,Address
+        Username,Tel,gmail
         FROM tbl_Customer
         WHERE Name = ?
-        """,(customer_name,))
+        """,(user_name,))
 
         rows = cursor.fetchall()
         cursor.close()
@@ -144,9 +153,22 @@ class CustomerPageModel:
             self.conn.commit()
             return "Edit successful",1
 
-        except IntegrityError:
+        except Error:
             self.conn.rollback()
-            return "Customer exists",0
+            return "Error",0
 
         finally:
             cursor.close()
+
+    @staticmethod
+    def validate_password(password):
+        if len(password) < 8:
+            return False, "Password must be at least 8 characters"
+        categories = 0
+        if any(c.isupper() for c in password): categories += 1
+        if any(c.islower() for c in password): categories += 1
+        if any(c.isdigit() for c in password): categories += 1
+        if any(not c.isalnum() for c in password): categories += 1
+        if categories < 3:
+            return False
+        return True
