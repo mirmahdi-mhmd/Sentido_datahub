@@ -9,17 +9,19 @@ class Connection:
 
     def connect(self):
         import pyodbc
+
         try:
-            conn_string = (f"Driver=SQL Server;"
-            "Server=DESKTOP-AOHSA5I;"
+            conn_string = (
+            "Driver={ODBC Driver 17 for SQL Server};"
+            "Server=DESKTOP-AOHSA5I,1433;"
             "Database=Sentido_datahub;"
-            "Port=1434;"
-            f"User ID={self.username};"
-            f"Password={self.password};"
+            f"UID={self.username};"
+            f"PWD={self.password};"
+            "TrustServerCertificate=yes;"
             )
             connection = pyodbc.connect(conn_string)
             self.conn = connection
             return connection
-
         except pyodbc.Error:
             return False
+

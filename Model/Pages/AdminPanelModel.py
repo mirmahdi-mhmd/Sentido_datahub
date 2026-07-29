@@ -47,18 +47,23 @@ class AdminPanelModel:
 
         try:
             if self.validate_password(user_password):
-                cursor.execute("""
-                INSERT INTO tbl_User
-                (Name,Username,Tel,gmail)
-                VALUES (?,?,?,?);
-                """,(user_name, user_username, user_tel, user_gmail))
+                if self.validate_username(user_username):
+                    cursor.execute("""
+                                   INSERT INTO tbl_User
+                                       (Name, Username, Tel, gmail)
+                                   VALUES (?, ?, ?, ?);
+                                   """, (user_name, user_username, user_tel, user_gmail))
 
-                cursor.execute(f"""CREATE LOGIN {user_username} WITH PASSWORD = '{user_password}', CHECK_POLICY = OFF""")
-                cursor.execute(f"""CREATE USER {user_username} FOR LOGIN {user_username}""")
-                cursor.execute(f"""ALTER ROLE app_user_role ADD MEMBER {user_username} """)
+                    cursor.execute(
+                        f"""USE master;CREATE LOGIN [{user_username}] WITH PASSWORD = '{user_password}', CHECK_POLICY = OFF""")
+                    cursor.execute(f"""USE Sentido_datahub;CREATE USER [{user_username}] FOR LOGIN [{user_username}]""")
+                    cursor.execute(f"""USE Sentido_datahub;ALTER ROLE app_user_role ADD MEMBER [{user_username}]""")
 
-                self.conn.commit()
-                return "Insert successful",1
+                    self.conn.commit()
+                    return "Insert successful", 1
+                else:
+                    self.conn.rollback()
+                    return "Username must be 8-12 characters, start with a letter, and contain only letters, digits, or underscores",0
             else:
                 self.conn.rollback()
                 return "Password must include at least 3 of: uppercase, lowercase, digit, symbol",0
@@ -83,9 +88,10 @@ class AdminPanelModel:
             if cursor.rowcount == 0:
                 return "No User found",0
 
-            cursor.execute(f"""ALTER ROLE app_user_role DROP MEMBER {user_username}""")
-            cursor.execute(f"""DROP USER {user_username}""")
-            cursor.execute(f"""DROP LOGIN {user_username}""")
+            cursor.execute(f"""USE Sentido_datahub;ALTER ROLE app_user_role DROP MEMBER [{user_username}]""")
+            cursor.execute(f"""USE master;DROP LOGIN [{user_username}]""")
+            cursor.execute(f"""USE Sentido_datahub;DROP USER [{user_username}]""")
+
             self.conn.commit()
             return "Remove successful",1
 
@@ -151,15 +157,15 @@ class AdminPanelModel:
 
             if new_row[2] is not None:
                 if self.validate_password(new_row[2]):
-                    cursor.execute(f"""ALTER LOGIN {current_row[1]} WITH PASSWORD = '{new_row[2]}'""")
+                    cursor.execute(f"""USE master;ALTER LOGIN [{current_row[1]}] WITH PASSWORD = '{new_row[2]}'""")
                 else:
                     self.conn.rollback()
                     return "Password must include at least 3 of: uppercase, lowercase, digit, symbol", 0
 
             if new_row[1] != current_row[1]:
                 if self.validate_username(new_row[1]):
-                    cursor.execute(f"""ALTER USER [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
-                    cursor.execute(f"""ALTER LOGIN [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
+                    cursor.execute(f"""USE master;ALTER LOGIN [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
+                    cursor.execute(f"""USE Sentido_datahub;ALTER USER [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
                 else:
                     self.conn.rollback()
                     return "Username must be 8-12 characters, start with a letter, and contain only letters, digits, or underscores",0

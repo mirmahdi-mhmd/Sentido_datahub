@@ -117,4 +117,10 @@ DENY SELECT, INSERT, UPDATE, DELETE ON tbl_Admin TO app_user_role;
 
 CREATE ROLE app_admin_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::dbo TO app_admin_role;
+
+use master;
 GRANT ALTER ANY LOGIN TO app_admin_role;
+
+CREATE LOGIN Admin WITH PASSWORD = 'Kakashi.5487';
+CREATE USER Admin FOR LOGIN Admin;
+ALTER ROLE app_admin_role ADD MEMBER Admin;
