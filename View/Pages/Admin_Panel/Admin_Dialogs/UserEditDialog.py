@@ -9,7 +9,7 @@ class CustomerEditDialog(QDialog):
     edit_requested = Signal()
     close_requested = Signal()
 
-    def __init__(self, theme):
+    def __init__(self, theme, current_data):
         super(CustomerEditDialog, self).__init__()
         self.is_dark = theme
         self.setWindowTitle("Edit (Customer)")
@@ -18,9 +18,13 @@ class CustomerEditDialog(QDialog):
 
         self.user_name = QLineEdit(self)
         self.user_username = QLineEdit(self)
+        self.user_password = QLineEdit(self)
         self.user_tel = QLineEdit(self)
         self.user_gmail = QLineEdit(self)
 
+        self.current_data = current_data
+
+        self.change_password_button = QPushButton("Change password", self)
         self.edit_button = QPushButton("Edit", self)
         self.close_button = QPushButton("Close", self)
 
@@ -35,29 +39,42 @@ class CustomerEditDialog(QDialog):
         h_layout = QHBoxLayout()
         font = self.font()
         font.setPointSize(12)
+        self.change_password_button.setCheckable(True)
+        self.user_password.setEnabled(False)
 
-        for lineedit, text, num in [(self.user_name,"Name",1),(self.user_username,"Username",1),
-                                        (self.user_tel, "Tel",1),(self.user_gmail,"Gmail",None)]:
+        for lineedit, text, data, num in [(self.user_name, "Name",self.current_data[0],1),
+                                          (self.user_username, "Username",self.current_data[1],1),(self.user_password, "Password","",1)]:
             lineedit.setFont(font)
             v_layout = QVBoxLayout()
             v_layout.addWidget(QLabel(text))
             v_layout.addWidget(lineedit)
-            if num:
-                h_layout.addLayout(v_layout, num)
+            h_layout.addLayout(v_layout,num)
 
         layout.addLayout(h_layout)
-        layout.addLayout(v_layout)
+
+        h_layout = QHBoxLayout()
+
+        for lineedit, text, num in [(self.user_tel, "Tel",self.current_data[2], 1), (self.user_gmail, "Gmail",self.current_data[3], 2)]:
+            lineedit.setFont(font)
+            v_layout = QVBoxLayout()
+            v_layout.addWidget(QLabel(text))
+            v_layout.addWidget(lineedit)
+            h_layout.addLayout(v_layout, num)
+
+        layout.addLayout(h_layout)
 
     def setup_buttons(self,layout):
         h_layout = QHBoxLayout()
+        h_layout.addWidget(self.change_password_button)
+        h_layout.insertStretch(1, 1)
         h_layout.addWidget(self.edit_button)
         h_layout.addWidget(self.close_button)
-        h_layout.insertStretch(0, 1)
         layout.addLayout(h_layout)
 
     def setup_signals(self):
         self.edit_button.clicked.connect(self.edit_requested.emit)
         self.close_button.clicked.connect(self.close_requested.emit)
+        self.change_password_button.toggled.connect(self.toggle_password_field)
 
     def setup_style(self):
         base_button_style = """
@@ -99,3 +116,9 @@ class CustomerEditDialog(QDialog):
             lineedit.setStyleSheet(base_lineedit_style + theme_lineedit_style)
 
         self.edit_button.setStyleSheet(base_button_style + theme_button_style)
+        self.change_password_button.setStyleSheet(base_button_style + theme_button_style)
+
+    def toggle_password_field(self, enabled: bool):
+        self.user_password.setEnabled(enabled)
+        if not enabled:
+            self.user_password.clear()

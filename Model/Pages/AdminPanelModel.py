@@ -62,6 +62,7 @@ class AdminPanelModel:
                 self.conn.commit()
                 return "Insert successful",1
             else:
+                self.conn.rollback()
                 return "Password must include at least 3 of: uppercase, lowercase, digit, symbol",0
 
         except Error:
@@ -100,7 +101,7 @@ class AdminPanelModel:
     def adv_search(self,user_name,user_username, user_tel, user_gmail):
         cursor = self.conn.cursor()
 
-        command_list = [["Name=?", user_name],["Username=?", user_username],["Tel=?", user_tel],["City=?", user_gmail]]
+        command_list = [["Name=?", user_name],["Username=?", user_username],["Tel=?", user_tel],["Gmail=?", user_gmail]]
         value_list = []
         conditions_string = """
         SELECT Name,Username,Tel,gmail
@@ -124,7 +125,7 @@ class AdminPanelModel:
         cursor.execute("""
         SELECT DISTINCT
         Username,Tel,gmail
-        FROM tbl_Customer
+        FROM tbl_User
         WHERE Name = ?
         """,(user_name,))
 
@@ -140,15 +141,30 @@ class AdminPanelModel:
 
         try:
             cursor.execute("""
-            UPDATE tbl_Customer
-            SET Name=?,Tel=?,City=?,Address=?,Comment=?
+            UPDATE tbl_User
+            SET Name=?,Username=?,Tel=?,Gmail=?
             WHERE Name=?
+            AND Username=?
             AND Tel=?
-            AND City=?
-            AND Address=?
+            AND Gmail=?
             """,
-            (new_row[0],new_row[1],new_row[2],new_row[3],new_row[4],
+            (new_row[0],new_row[1],new_row[3],new_row[4],
             current_row[0],current_row[1],current_row[2],current_row[3]))
+
+            if new_row[2] is not None:
+                if self.validate_password(new_row[2]):
+                    cursor.execute(f"""ALTER LOGIN {current_row[1]} WITH PASSWORD = '{new_row[2]}'""")
+                else:
+                    self.conn.rollback()
+                    return "Password must include at least 3 of: uppercase, lowercase, digit, symbol", 0
+
+            if new_row[1] != current_row[1]:
+                if self.validate_username(new_row[1]):
+                    cursor.execute(f"""ALTER USER [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
+                    cursor.execute(f"""ALTER LOGIN [{current_row[1]}] WITH NAME = [{new_row[1]}]""")
+                else:
+                    self.conn.rollback()
+                    return "Username must be 8-12 characters, start with a letter, and contain only letters, digits, or underscores",0
 
             self.conn.commit()
             return "Edit successful",1
@@ -163,12 +179,22 @@ class AdminPanelModel:
     @staticmethod
     def validate_password(password):
         if len(password) < 8:
-            return False, "Password must be at least 8 characters"
+            return False
         categories = 0
         if any(c.isupper() for c in password): categories += 1
         if any(c.islower() for c in password): categories += 1
         if any(c.isdigit() for c in password): categories += 1
         if any(not c.isalnum() for c in password): categories += 1
         if categories < 3:
+            return False
+        return True
+
+    @staticmethod
+    def validate_username(username):
+        if not (8 <= len(username) <= 12):
+            return False
+        if not username[0].isalpha():
+            return False
+        if not all(c.isalnum() or c == '_' for c in username):
             return False
         return True
