@@ -7,10 +7,10 @@ from Controller.Pages.PCB_Controller.PCBDialogsController.PCBRemoveController im
 from Controller.Pages.PCB_Controller.PCBDialogsController.PCBEditController import PCBEditController
 
 class PCBPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = PCBPageModel()
+        self.model = PCBPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

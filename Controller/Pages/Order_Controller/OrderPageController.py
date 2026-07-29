@@ -8,11 +8,11 @@ from Controller.Pages.Order_Controller.OrderDialogsController.OrderDtlPageContro
 
 
 class OrderPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.details_dialog = None
         self.is_dark = theme
         self.view = None
-        self.model = OrderPageModel()
+        self.model = OrderPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

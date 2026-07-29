@@ -8,19 +8,20 @@ from Controller.Pages.Serial_Controller.SerialPageController import SerialPageCo
 from Controller.Pages.Order_Controller.OrderPageController import OrderPageController
 
 from View.MainElements.MainWindow import MainWindow
-from Controller.ThemeChecker import is_system_dark_theme
+
 
 class MainController:
-    def __init__(self):
-        self.is_dark = is_system_dark_theme()
-        self.product_page = ProductPageController(self.is_dark)
-        self.ec_page = ECPageController(self.is_dark)
-        self.pcb_page = PCBPageController(self.is_dark)
-        self.lom_page = LOMPageController(self.is_dark)
-        self.customer_page = CustomerPageController(self.is_dark)
-        self.serial_page = SerialPageController(self.is_dark)
-        self.order_page = OrderPageController(self.is_dark)
-        self.mech_page = MechPageController(self.is_dark)
+    def __init__(self,theme,connection):
+        self.is_dark = theme
+        self.conn = connection
+        self.product_page = ProductPageController(self.is_dark,self.conn)
+        self.ec_page = ECPageController(self.is_dark,self.conn)
+        self.pcb_page = PCBPageController(self.is_dark,self.conn)
+        self.lom_page = LOMPageController(self.is_dark,self.conn)
+        self.customer_page = CustomerPageController(self.is_dark,self.conn)
+        self.serial_page = SerialPageController(self.is_dark,self.conn)
+        self.order_page = OrderPageController(self.is_dark,self.conn)
+        self.mech_page = MechPageController(self.is_dark,self.conn)
 
         self.view = MainWindow(self.is_dark,self.product_page.view,self.ec_page.view,self.pcb_page.view,self.lom_page.view,
                                self.customer_page.view,self.serial_page.view,self.order_page.view,self.mech_page.view)

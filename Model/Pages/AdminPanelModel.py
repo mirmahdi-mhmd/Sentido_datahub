@@ -1,11 +1,9 @@
 from pyodbc import Error
 
-from Model.Connection import Connection
-
 
 class AdminPanelModel:
-    def __init__(self):
-        self.conn = Connection.connect()
+    def __init__(self,connection):
+        self.conn = connection
 
     def fetch_all_data(self):
         cursor = self.conn.cursor()

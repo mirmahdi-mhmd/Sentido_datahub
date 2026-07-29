@@ -1,4 +1,3 @@
-from View.MainElements.MessageDialog import MessageDialog
 import pyodbc
 
 
@@ -23,5 +22,4 @@ class Connection:
             return connection
 
         except pyodbc.Error:
-            self.message = MessageDialog(self.is_dark,"invalid username or password",0)
-            self.message.show()
+            return False

@@ -7,10 +7,10 @@ from Controller.Pages.LOM_Controller.LOMDialogsController.LOMRemoveController im
 from Controller.Pages.LOM_Controller.LOMDialogsController.LOMEditController import LOMEditController
 
 class LOMPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = LOMPageModel()
+        self.model = LOMPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

@@ -7,10 +7,10 @@ from Controller.Pages.Product_Controller.ProductDialogsController.ProductRemoveC
 from Controller.Pages.Product_Controller.ProductDialogsController.ProductEditController import ProductEditController
 
 class ProductPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = ProductPageModel()
+        self.model = ProductPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

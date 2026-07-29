@@ -7,10 +7,10 @@ from Controller.Pages.EC_Controller.ECDialogsController.ECRemoveController impor
 from Controller.Pages.EC_Controller.ECDialogsController.ECEditController import ECEditController
 
 class ECPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = ECPageModel()
+        self.model = ECPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

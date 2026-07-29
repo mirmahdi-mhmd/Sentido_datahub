@@ -8,10 +8,10 @@ from Controller.Pages.Mech_Controller.MechDialogsController.MechEditController i
 
 
 class MechPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = MechPageModel()
+        self.model = MechPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

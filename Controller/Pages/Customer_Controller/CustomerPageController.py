@@ -7,10 +7,10 @@ from Controller.Pages.Customer_Controller.CustomerDialogsController.CustomerRemo
 from Controller.Pages.Customer_Controller.CustomerDialogsController.CustomerEditController import CustomerEditController
 
 class CustomerPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = CustomerPageModel()
+        self.model = CustomerPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

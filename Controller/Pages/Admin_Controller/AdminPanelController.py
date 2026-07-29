@@ -7,10 +7,10 @@ from Controller.Pages.Admin_Controller.AdminDialogsController.UserRemoveControll
 from Controller.Pages.Admin_Controller.AdminDialogsController.UserEditController import UserEditController
 
 class AdminPanelController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = AdminPanelModel()
+        self.model = AdminPanelModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

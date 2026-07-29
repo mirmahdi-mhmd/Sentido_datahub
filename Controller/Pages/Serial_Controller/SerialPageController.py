@@ -7,10 +7,10 @@ from Controller.Pages.Serial_Controller.SerialDialogsController.SerialRemoveCont
 from Controller.Pages.Serial_Controller.SerialDialogsController.SerialEditController import SerialEditController
 
 class SerialPageController:
-    def __init__(self,theme):
+    def __init__(self,theme,connection):
         self.is_dark = theme
         self.view = None
-        self.model = SerialPageModel()
+        self.model = SerialPageModel(connection)
 
         self.table_data = None
         self.remove_dialog = None

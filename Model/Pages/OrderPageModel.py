@@ -1,10 +1,10 @@
-from Model.Connection import Connection
 from persiantools.jdatetime import JalaliDate
 from datetime import datetime
 
+
 class OrderPageModel:
-    def __init__(self):
-        self.conn = Connection.connect()
+    def __init__(self, connection):
+        self.conn = connection
 
     def fetch_all_data(self):
         cursor = self.conn.cursor()

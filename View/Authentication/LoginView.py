@@ -7,7 +7,6 @@ from View.MainElements.IconPath import icon
 
 class LoginView(QDialog):
     login_signal = Signal()
-    forgot_password_signal = Signal()
     admin_panel_signal = Signal()
 
     def __init__(self, theme):
