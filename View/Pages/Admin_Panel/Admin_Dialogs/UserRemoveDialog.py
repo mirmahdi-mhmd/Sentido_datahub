@@ -5,13 +5,13 @@ from PySide6.QtWidgets import QDialog, QComboBox, QPushButton, QHBoxLayout, QVBo
 from View.MainElements.IconPath import icon
 
 
-class CustomerRemoveDialog(QDialog):
+class UserRemoveDialog(QDialog):
     remove_requested = Signal()
     close_requested = Signal()
     name_changed = Signal(str)
 
     def __init__(self, theme, name_list):
-        super(CustomerRemoveDialog, self).__init__()
+        super(UserRemoveDialog, self).__init__()
         self.is_dark = theme
         self.setWindowTitle("Remove (User)")
         self.setMinimumSize(500, 250)

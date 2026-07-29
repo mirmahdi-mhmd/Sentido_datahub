@@ -5,12 +5,12 @@ from PySide6.QtWidgets import QDialog, QPushButton, QHBoxLayout, QVBoxLayout, QL
 from View.MainElements.IconPath import icon
 
 
-class CustomerEditDialog(QDialog):
+class UserEditDialog(QDialog):
     edit_requested = Signal()
     close_requested = Signal()
 
     def __init__(self, theme, current_data):
-        super(CustomerEditDialog, self).__init__()
+        super(UserEditDialog, self).__init__()
         self.is_dark = theme
         self.setWindowTitle("Edit (Customer)")
         self.setMinimumSize(500, 250)
