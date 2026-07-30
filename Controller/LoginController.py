@@ -38,6 +38,7 @@ class LoginController:
         else:
             self.controller = MainController(self.is_dark, self.conn)
             self.controller.view.show()
+            self.view.close()
 
     def admin_login(self):
         username = self.view.username.text()
@@ -49,3 +50,4 @@ class LoginController:
         else:
             self.controller = AdminPanelController(self.is_dark, self.conn)
             self.controller.view.show()
+            self.view.close()

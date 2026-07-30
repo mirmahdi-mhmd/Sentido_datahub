@@ -17,8 +17,7 @@ class Connection:
             "Database=Sentido_datahub;"
             f"UID={self.username};"
             f"PWD={self.password};"
-            "TrustServerCertificate=yes;"
-            )
+            "TrustServerCertificate=yes;")
             connection = pyodbc.connect(conn_string)
             self.conn = connection
             return connection
